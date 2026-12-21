@@ -52,6 +52,11 @@ class TokenManager(private val context: Context) {
         }
     }
 
+    // Dipanggil setelah access token diperbarui lewat endpoint /auth/refresh
+    suspend fun updateAccessToken(token: String) {
+        context.dataStore.edit { pref -> pref[ACCESS_TOKEN] = token }
+    }
+
     suspend fun clear() {
         context.dataStore.edit { it.clear() }
     }

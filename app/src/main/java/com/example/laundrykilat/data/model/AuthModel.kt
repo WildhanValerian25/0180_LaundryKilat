@@ -36,3 +36,7 @@ data class LoginData(
     val refreshToken: String,
     val user: UserDto
 )
+
+data class RefreshData(
+    val accessToken: String
+)
