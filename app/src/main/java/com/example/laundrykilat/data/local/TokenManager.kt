@@ -57,6 +57,11 @@ class TokenManager(private val context: Context) {
         context.dataStore.edit { pref -> pref[ACCESS_TOKEN] = token }
     }
 
+    // Dipanggil setelah nama diubah di halaman Profil
+    suspend fun updateNama(nama: String) {
+        context.dataStore.edit { pref -> pref[NAMA] = nama }
+    }
+
     suspend fun clear() {
         context.dataStore.edit { it.clear() }
     }
