@@ -1,6 +1,5 @@
 package com.example.laundrykilat.ui.screen.alamat
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,9 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.data.model.Alamat
 import com.example.laundrykilat.viewmodel.AlamatViewModel
 
@@ -48,7 +47,7 @@ fun AlamatScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
+    val pesanUi = LocalPesan.current
 
     var formTerbuka by remember { mutableStateOf(false) }
     var alamatDiedit by remember { mutableStateOf<Alamat?>(null) }
@@ -56,7 +55,7 @@ fun AlamatScreen(
 
     LaunchedEffect(state.pesan) {
         state.pesan?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            pesanUi.tampil(it)
             viewModel.pesanDitampilkan()
         }
     }
@@ -180,13 +179,16 @@ private fun AlamatFormDialog(
         title = { Text(if (awal == null) "Tambah Alamat" else "Edit Alamat") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text("Label (Rumah, Kos, Kantor)") }, singleLine = true)
-                OutlinedTextField(value = alamatLengkap, onValueChange = { alamatLengkap = it }, label = { Text("Alamat lengkap") }, minLines = 2)
+                OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text("Label (Rumah, Kos, Kantor) *") }, singleLine = true)
+                OutlinedTextField(value = alamatLengkap, onValueChange = { alamatLengkap = it }, label = { Text("Alamat lengkap *") }, minLines = 2)
                 OutlinedTextField(value = catatan, onValueChange = { catatan = it }, label = { Text("Catatan untuk kurir (opsional)") })
             }
         },
         confirmButton = {
-            TextButton(enabled = !isLoading, onClick = { onSimpan(label, alamatLengkap, catatan) }) {
+            TextButton(
+                enabled = !isLoading && label.isNotBlank() && alamatLengkap.isNotBlank(), // FR-ALM-06
+                onClick = { onSimpan(label, alamatLengkap, catatan) }
+            ) {
                 Text(if (isLoading) "Menyimpan..." else "Simpan")
             }
         },

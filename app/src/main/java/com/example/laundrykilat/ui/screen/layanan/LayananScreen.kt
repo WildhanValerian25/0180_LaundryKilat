@@ -1,6 +1,5 @@
 package com.example.laundrykilat.ui.screen.layanan
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,10 +35,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.data.model.Layanan
 import com.example.laundrykilat.ui.util.angkaPolos
 import com.example.laundrykilat.ui.util.formatRupiah
@@ -53,7 +52,7 @@ fun LayananScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
+    val pesanUi = LocalPesan.current
 
     var formTerbuka by remember { mutableStateOf(false) }
     var layananDiedit by remember { mutableStateOf<Layanan?>(null) }
@@ -61,7 +60,7 @@ fun LayananScreen(
 
     LaunchedEffect(state.pesan) {
         state.pesan?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            pesanUi.tampil(it)
             viewModel.pesanDitampilkan()
         }
     }
@@ -187,25 +186,34 @@ private fun LayananFormDialog(
     var harga by rememberSaveable { mutableStateOf(awal?.hargaPerKg?.let { angkaPolos(it) } ?: "") }
     var deskripsi by rememberSaveable { mutableStateOf(awal?.deskripsi ?: "") }
 
+    // Validasi FR-LAY-06: nama wajib, durasi bilangan bulat > 0, harga > 0
+    val durasiValid = (durasi.toIntOrNull() ?: 0) > 0
+    val hargaValid = (harga.toDoubleOrNull() ?: 0.0) > 0
+    val bisaSimpan = nama.isNotBlank() && durasiValid && hargaValid
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (awal == null) "Tambah Layanan" else "Edit Layanan") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = nama, onValueChange = { nama = it }, label = { Text("Nama layanan") }, singleLine = true)
+                OutlinedTextField(value = nama, onValueChange = { nama = it }, label = { Text("Nama layanan *") }, singleLine = true)
                 OutlinedTextField(
-                    value = durasi, onValueChange = { durasi = it }, label = { Text("Durasi (jam)") }, singleLine = true,
+                    value = durasi, onValueChange = { durasi = it }, label = { Text("Durasi (jam) *") }, singleLine = true,
+                    isError = durasi.isNotEmpty() && !durasiValid,
+                    supportingText = { if (durasi.isNotEmpty() && !durasiValid) Text("Durasi harus bilangan bulat lebih dari 0") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
                 OutlinedTextField(
-                    value = harga, onValueChange = { harga = it }, label = { Text("Harga per kg") }, singleLine = true,
+                    value = harga, onValueChange = { harga = it }, label = { Text("Harga per kg *") }, singleLine = true,
+                    isError = harga.isNotEmpty() && !hargaValid,
+                    supportingText = { if (harga.isNotEmpty() && !hargaValid) Text("Harga harus lebih dari 0") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
                 OutlinedTextField(value = deskripsi, onValueChange = { deskripsi = it }, label = { Text("Deskripsi (opsional)") })
             }
         },
         confirmButton = {
-            TextButton(enabled = !isLoading, onClick = { onSimpan(nama, durasi, harga, deskripsi) }) {
+            TextButton(enabled = !isLoading && bisaSimpan, onClick = { onSimpan(nama, durasi, harga, deskripsi) }) {
                 Text(if (isLoading) "Menyimpan..." else "Simpan")
             }
         },
