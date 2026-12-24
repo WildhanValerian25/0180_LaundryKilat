@@ -49,15 +49,19 @@ private fun menuUntuk(role: String): List<MenuDashboard> = when (role) {
         MenuDashboard("Kelola Pesanan", "Timbang, ubah status, pantau cucian", "🧺", BiruMuda),
         MenuDashboard("Jadwal Antar-Jemput", "Tugaskan kurir ke pelanggan", "🛵", AquaMuda),
         MenuDashboard("Kelola Layanan Express", "Paket 3, 6, dan 12 jam", "⚡", KuningMuda),
-        MenuDashboard("Kelola Pengguna & Kurir", "Akun admin, kurir, pelanggan", "👥", UnguMuda)
+        MenuDashboard("Kelola Pengguna & Kurir", "Akun admin, kurir, pelanggan", "👥", UnguMuda),
+        MenuDashboard("Profil Saya", "Ubah nama, no. HP, password", "👤", HijauMuda)
     )
     "kurir" -> listOf(
-        MenuDashboard("Tugas Antar-Jemput Saya", "Mulai tugas & unggah foto bukti", "🛵", AquaMuda)
+        MenuDashboard("Tugas Antar-Jemput Saya", "Mulai tugas & unggah foto bukti", "🛵", AquaMuda),
+        MenuDashboard("Profil Saya", "Ubah nama, no. HP, password", "👤", HijauMuda)
     )
     else -> listOf(
         MenuDashboard("Pesan Laundry", "Pilih paket, kami jemput", "⚡", KuningMuda),
         MenuDashboard("Pesanan Saya", "Lacak status cucianmu", "🧺", BiruMuda),
-        MenuDashboard("Alamat Saya", "Alamat penjemputan", "📍", HijauMuda)
+        MenuDashboard("Layanan Express", "Lihat paket & harga", "🏷️", AquaMuda),
+        MenuDashboard("Alamat Saya", "Alamat penjemputan", "📍", HijauMuda),
+        MenuDashboard("Profil Saya", "Ubah nama, no. HP, password", "👤", UnguMuda)
     )
 }
 
