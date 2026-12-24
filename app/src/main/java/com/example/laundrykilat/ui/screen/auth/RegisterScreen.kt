@@ -1,6 +1,5 @@
 package com.example.laundrykilat.ui.screen.auth
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,12 +30,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.ui.theme.TeksGelap
 import com.example.laundrykilat.viewmodel.AuthViewModel
 
@@ -47,7 +46,7 @@ fun RegisterScreen(
     onBackToLogin: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val pesanUi = LocalPesan.current
     var nama by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var noHp by rememberSaveable { mutableStateOf("") }
@@ -56,7 +55,7 @@ fun RegisterScreen(
     // Setelah registrasi berhasil: tampilkan pesan lalu kembali ke Login
     LaunchedEffect(state.registerSuccess) {
         state.registerSuccess?.let { pesan ->
-            Toast.makeText(context, "$pesan, silakan login", Toast.LENGTH_SHORT).show()
+            pesanUi.tampil("$pesan, silakan login")
             viewModel.clearMessages()
             onRegisterSuccess()
         }
@@ -82,28 +81,39 @@ fun RegisterScreen(
                 Text("Daftar Pelanggan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Text("Akun baru otomatis terdaftar sebagai pelanggan.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-                KolomInput(value = nama, onValueChange = { nama = it }, label = "Nama lengkap", emoji = "👤")
+                // Pesan validasi tampil di bawah field terkait (FR-AUTH-02)
+                val emailValid = android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+                val errorEmail = when {
+                    email.isNotEmpty() && !emailValid -> "Format email tidak valid"
+                    state.errorMessage?.contains("email", ignoreCase = true) == true -> state.errorMessage
+                    else -> null
+                }
+                val errorPassword = if (password.isNotEmpty() && password.length < 6) "Password minimal 6 karakter" else null
+
+                KolomInput(value = nama, onValueChange = { nama = it }, label = "Nama lengkap *", emoji = "👤")
                 KolomInput(
-                    value = email, onValueChange = { email = it }, label = "Email", emoji = "✉️",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    value = email, onValueChange = { email = it }, label = "Email *", emoji = "✉️",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    pesanError = errorEmail
                 )
                 KolomInput(
                     value = noHp, onValueChange = { noHp = it }, label = "No. HP (opsional)", emoji = "📱",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                 )
                 KolomInput(
-                    value = password, onValueChange = { password = it }, label = "Password (min. 6 karakter)", emoji = "🔒",
+                    value = password, onValueChange = { password = it }, label = "Password (min. 6 karakter) *", emoji = "🔒",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    visualTransformation = PasswordVisualTransformation()
+                    visualTransformation = PasswordVisualTransformation(),
+                    pesanError = errorPassword
                 )
 
-                state.errorMessage?.let {
+                state.errorMessage?.takeIf { errorEmail != it }?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
 
                 Button(
                     onClick = { viewModel.register(nama, email, password, noHp) },
-                    enabled = !state.isLoading,
+                    enabled = !state.isLoading && nama.isNotBlank() && emailValid && password.length >= 6,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()

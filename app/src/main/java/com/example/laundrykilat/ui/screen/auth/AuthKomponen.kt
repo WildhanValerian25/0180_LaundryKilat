@@ -50,7 +50,8 @@ fun KolomInput(
     emoji: String,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingIcon: @Composable (() -> Unit)? = null
+    trailingIcon: @Composable (() -> Unit)? = null,
+    pesanError: String? = null // ditampilkan di bawah field (FR-AUTH-02)
 ) {
     OutlinedTextField(
         value = value,
@@ -58,6 +59,10 @@ fun KolomInput(
         label = { Text(label) },
         leadingIcon = { Text(emoji) },
         trailingIcon = trailingIcon,
+        isError = pesanError != null,
+        supportingText = if (pesanError != null) {
+            { Text(pesanError) }
+        } else null,
         singleLine = true,
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
