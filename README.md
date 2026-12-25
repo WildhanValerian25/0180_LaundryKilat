@@ -86,3 +86,6 @@ Foto bukti antar-jemput disimpan sebagai file di penyimpanan internal aplikasi, 
 - **Profil** (`86a5a83`): halaman Profil Saya untuk mengubah nama, nomor HP, dan password.
 - **Validasi form** (`48ffbc2`, `5408ed2`): validasi form dan Snackbar di halaman layanan dan alamat, pesan validasi di bawah field registrasi.
 - **Dashboard & navigasi** (`b61a74e`, `e3ab9b8`): menu layanan dan profil di dashboard, navigasi ke semua menu dan tugaskan kurir.
+
+**25 Desember 2026**
+- **Perbaikan tampilan** (`4f25565`, `917c8f3`, `e42e1f8`, `90273ee`, `ea2a87d`, `0e5aa72`, `22393c2`, `6f2242d`): header gradasi, kartu, label status berwarna, ikon, dan tampilan daftar kosong.
