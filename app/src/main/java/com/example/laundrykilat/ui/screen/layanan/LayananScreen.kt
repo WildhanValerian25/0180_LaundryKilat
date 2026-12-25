@@ -38,8 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.HeaderHalaman
+import com.example.laundrykilat.ui.component.KartuKilat
+import com.example.laundrykilat.ui.component.KosongState
 import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.data.model.Layanan
+import androidx.compose.foundation.layout.width
+import com.example.laundrykilat.ui.component.IkonBulat
+import com.example.laundrykilat.ui.theme.KuningMuda
 import com.example.laundrykilat.ui.util.angkaPolos
 import com.example.laundrykilat.ui.util.formatRupiah
 import com.example.laundrykilat.viewmodel.LayananViewModel
@@ -68,11 +74,7 @@ fun LayananScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text(if (isAdmin) "Kelola Layanan Express" else "Layanan Express") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                windowInsets = WindowInsets(0)
-            )
+            HeaderHalaman(judul = if (isAdmin) "Kelola Layanan Express" else "Layanan Express", subjudul = "Paket cuci 3, 6, dan 12 jam", emoji = "⚡", onBack = onBack)
         },
         floatingActionButton = {
             if (isAdmin) {
@@ -102,7 +104,7 @@ fun LayananScreen(
                 state.isLoading && state.daftar.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                state.daftar.isEmpty() -> Text("Belum ada layanan", modifier = Modifier.padding(16.dp))
+                state.daftar.isEmpty() -> KosongState("⚡", "Belum ada layanan", if (isAdmin) "Tekan + Tambah Layanan untuk membuat paket express." else "Layanan express akan segera tersedia.")
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 88.dp)
@@ -157,11 +159,22 @@ private fun LayananItem(
     onEdit: () -> Unit,
     onHapus: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    KartuKilat(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(layanan.namaLayanan, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Selesai dalam ${layanan.durasiJam} jam  •  ${formatRupiah(layanan.hargaPerKg)}/kg")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IkonBulat("⚡", KuningMuda)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(layanan.namaLayanan, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Selesai dalam ${layanan.durasiJam} jam", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(formatRupiah(layanan.hargaPerKg), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text("per kg", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             if (!layanan.deskripsi.isNullOrBlank()) {
+                Spacer(Modifier.height(8.dp))
                 Text(layanan.deskripsi, style = MaterialTheme.typography.bodySmall)
             }
             if (isAdmin) {
