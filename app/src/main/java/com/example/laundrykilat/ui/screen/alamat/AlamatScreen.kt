@@ -36,8 +36,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.HeaderHalaman
+import com.example.laundrykilat.ui.component.KartuKilat
+import com.example.laundrykilat.ui.component.KosongState
 import com.example.laundrykilat.ui.component.LocalPesan
+import androidx.compose.foundation.layout.width
 import com.example.laundrykilat.data.model.Alamat
+import com.example.laundrykilat.ui.component.IkonBulat
+import com.example.laundrykilat.ui.theme.HijauMuda
 import com.example.laundrykilat.viewmodel.AlamatViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,11 +69,7 @@ fun AlamatScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text("Alamat Saya") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                windowInsets = WindowInsets(0)
-            )
+            HeaderHalaman(judul = "Alamat Saya", subjudul = "Lokasi penjemputan cucian", emoji = "📍", onBack = onBack)
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = {
@@ -95,7 +97,7 @@ fun AlamatScreen(
                 state.isLoading && state.daftar.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                state.daftar.isEmpty() -> Text("Belum ada alamat. Tambahkan alamat untuk penjemputan.", modifier = Modifier.padding(16.dp))
+                state.daftar.isEmpty() -> KosongState("📍", "Belum ada alamat", "Tambahkan alamat supaya kurir tahu ke mana harus menjemput cucianmu.")
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 88.dp)
@@ -148,10 +150,16 @@ private fun AlamatItem(
     onEdit: () -> Unit,
     onHapus: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    KartuKilat(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(alamat.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(alamat.alamatLengkap)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IkonBulat("📍", HijauMuda)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(alamat.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(alamat.alamatLengkap, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             if (!alamat.catatan.isNullOrBlank()) {
                 Text("Catatan: ${alamat.catatan}", style = MaterialTheme.typography.bodySmall)
             }
