@@ -36,6 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.HeaderHalaman
+import com.example.laundrykilat.ui.component.KartuKilat
+import com.example.laundrykilat.ui.component.KosongState
 import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.ui.component.IkonBulat
 import com.example.laundrykilat.ui.component.LabelPil
@@ -70,11 +73,7 @@ fun ProfilScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text("Profil Saya") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                windowInsets = WindowInsets(0)
-            )
+            HeaderHalaman(judul = "Profil Saya", subjudul = "Data diri dan keamanan akun", emoji = "👤", onBack = onBack)
         }
     ) { padding ->
         Column(
