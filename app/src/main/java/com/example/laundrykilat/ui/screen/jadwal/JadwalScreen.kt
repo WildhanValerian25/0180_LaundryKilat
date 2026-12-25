@@ -45,6 +45,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.HeaderHalaman
+import com.example.laundrykilat.ui.component.KartuKilat
+import com.example.laundrykilat.ui.component.KosongState
 import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.data.model.Jadwal
 import com.example.laundrykilat.data.model.Pengguna
@@ -123,11 +126,7 @@ fun JadwalScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text(if (isAdmin) "Jadwal Antar-Jemput" else "Tugas Antar-Jemput Saya") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                windowInsets = WindowInsets(0)
-            )
+            HeaderHalaman(judul = if (isAdmin) "Jadwal Antar-Jemput" else "Tugas Saya", subjudul = if (isAdmin) "Tugaskan kurir ke pelanggan" else "Jemput & antar cucian pelanggan", emoji = "🛵", onBack = onBack)
         },
         floatingActionButton = {
             if (isAdmin) {
@@ -168,9 +167,10 @@ fun JadwalScreen(
                 state.isLoading && state.daftar.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                state.daftar.isEmpty() -> Text(
-                    if (isAdmin) "Belum ada jadwal" else "Belum ada tugas untukmu",
-                    modifier = Modifier.padding(16.dp)
+                state.daftar.isEmpty() -> KosongState(
+                    "🛵",
+                    if (isAdmin) "Belum ada jadwal" else "Belum ada tugas",
+                    if (isAdmin) "Buka pesanan lalu tekan Tugaskan Kurir, atau tekan + Buat Jadwal." else "Tugas antar-jemput dari admin akan muncul di sini."
                 )
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -258,7 +258,7 @@ private fun JadwalItem(
 ) {
     val foto = remember(jadwal.fotoBukti) { bacaFoto(jadwal.fotoBukti) }
 
-    Card(Modifier.fillMaxWidth()) {
+    KartuKilat(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
