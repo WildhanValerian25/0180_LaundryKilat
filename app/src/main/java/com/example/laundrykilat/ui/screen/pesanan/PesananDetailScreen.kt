@@ -40,6 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.HeaderHalaman
+import com.example.laundrykilat.ui.component.KartuKilat
+import com.example.laundrykilat.ui.component.KosongState
 import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.data.model.LogStatus
 import com.example.laundrykilat.data.model.Pesanan
@@ -81,11 +84,7 @@ fun PesananDetailScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text("Detail Pesanan #$pesananId") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                windowInsets = WindowInsets(0)
-            )
+            HeaderHalaman(judul = "Detail Pesanan #$pesananId", subjudul = "Info, aksi, dan riwayat status", emoji = "📋", onBack = onBack)
         }
     ) { padding ->
         val p = state.detail
@@ -120,7 +119,7 @@ fun PesananDetailScreen(
             if (!p.jadwal.isNullOrEmpty()) {
                 Text("Jadwal Kurir", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 p.jadwal.forEach { j ->
-                    Card(Modifier.fillMaxWidth()) {
+                    KartuKilat(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp)) {
                             Text("${j.jenis.replaceFirstChar { it.uppercase() }} oleh ${j.namaKurir ?: "-"}", fontWeight = FontWeight.Bold)
                             Text("Waktu: ${formatWaktu(j.waktuJadwal)}  •  ${labelStatus(j.status)}")
@@ -174,7 +173,7 @@ fun PesananDetailScreen(
 
 @Composable
 private fun InfoPesanan(p: Pesanan, isAdmin: Boolean) {
-    Card(Modifier.fillMaxWidth()) {
+    KartuKilat(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

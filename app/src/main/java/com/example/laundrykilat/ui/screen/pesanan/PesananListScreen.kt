@@ -34,6 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.HeaderHalaman
+import com.example.laundrykilat.ui.component.KartuKilat
+import com.example.laundrykilat.ui.component.KosongState
 import com.example.laundrykilat.ui.component.LocalPesan
 import com.example.laundrykilat.data.model.Pesanan
 import com.example.laundrykilat.ui.component.FilterChipRow
@@ -72,11 +75,7 @@ fun PesananListScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text(if (isAdmin) "Kelola Pesanan" else "Pesanan Saya") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                windowInsets = WindowInsets(0)
-            )
+            HeaderHalaman(judul = if (isAdmin) "Kelola Pesanan" else "Pesanan Saya", subjudul = if (isAdmin) "Pantau semua cucian pelanggan" else "Lacak status cucianmu", emoji = "🧺", onBack = onBack)
         },
         floatingActionButton = {
             if (!isAdmin) {
@@ -105,7 +104,7 @@ fun PesananListScreen(
                 state.isLoading && state.daftar.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                state.daftar.isEmpty() -> Text("Belum ada pesanan", modifier = Modifier.padding(16.dp))
+                state.daftar.isEmpty() -> KosongState("🧺", "Belum ada pesanan", if (isAdmin) "Pesanan pelanggan akan muncul di sini." else "Tekan + Pesan Laundry untuk mulai mencuci secepat kilat.")
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 88.dp)
@@ -134,7 +133,7 @@ fun PesananListScreen(
 
 @Composable
 private fun PesananItem(pesanan: Pesanan, isAdmin: Boolean, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    KartuKilat(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
