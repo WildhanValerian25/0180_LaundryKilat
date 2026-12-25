@@ -38,8 +38,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.component.HeaderHalaman
+import com.example.laundrykilat.ui.component.KartuKilat
+import com.example.laundrykilat.ui.component.KosongState
 import com.example.laundrykilat.ui.component.LocalPesan
+import androidx.compose.foundation.layout.width
 import com.example.laundrykilat.data.model.Pengguna
+import com.example.laundrykilat.ui.component.IkonBulat
+import com.example.laundrykilat.ui.component.LabelPil
+import com.example.laundrykilat.ui.theme.AquaMuda
+import com.example.laundrykilat.ui.theme.BiruMuda
+import com.example.laundrykilat.ui.theme.TeksGelap
+import com.example.laundrykilat.ui.theme.UnguMuda
 import com.example.laundrykilat.ui.component.FilterChipRow
 import com.example.laundrykilat.ui.component.PilihanDropdown
 import com.example.laundrykilat.viewmodel.PenggunaViewModel
@@ -71,11 +81,7 @@ fun PenggunaScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text("Kelola Pengguna & Kurir") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                windowInsets = WindowInsets(0)
-            )
+            HeaderHalaman(judul = "Kelola Pengguna", subjudul = "Akun admin, kurir, dan pelanggan", emoji = "👥", onBack = onBack)
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = {
@@ -105,17 +111,29 @@ fun PenggunaScreen(
                 state.isLoading && state.daftar.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                state.daftar.isEmpty() -> Text("Tidak ada pengguna", modifier = Modifier.padding(16.dp))
+                state.daftar.isEmpty() -> KosongState("👥", "Tidak ada pengguna", "Coba ubah kata kunci atau filter role.")
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 88.dp)
                 ) {
                     items(state.daftar, key = { it.id }) { pengguna ->
-                        Card(Modifier.fillMaxWidth()) {
+                        KartuKilat(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp)) {
-                                Text(pengguna.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text(pengguna.email)
-                                Text("${labelRole(pengguna.role)}  •  ${pengguna.noHp ?: "tanpa no. HP"}", style = MaterialTheme.typography.bodySmall)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    val (emoji, warna) = when (pengguna.role) {
+                                        "admin" -> "🛡️" to UnguMuda
+                                        "kurir" -> "🛵" to AquaMuda
+                                        else -> "👤" to BiruMuda
+                                    }
+                                    IkonBulat(emoji, warna)
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(pengguna.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Text(pengguna.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(pengguna.noHp ?: "tanpa no. HP", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    LabelPil(labelRole(pengguna.role), warna, TeksGelap)
+                                }
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                     TextButton(onClick = {
                                         penggunaDiedit = pengguna
