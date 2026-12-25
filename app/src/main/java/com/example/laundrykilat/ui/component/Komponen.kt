@@ -22,6 +22,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.laundrykilat.ui.theme.AquaMuda
+import com.example.laundrykilat.ui.theme.BiruMuda
+import com.example.laundrykilat.ui.theme.BiruTua
+import com.example.laundrykilat.ui.theme.HijauMuda
+import com.example.laundrykilat.ui.theme.HijauSegar
+import com.example.laundrykilat.ui.theme.KuningMuda
+import com.example.laundrykilat.ui.theme.MerahLembut
+import com.example.laundrykilat.ui.theme.MerahMuda
+import com.example.laundrykilat.ui.theme.TeksGelap
+import com.example.laundrykilat.ui.theme.Ungu
+import com.example.laundrykilat.ui.theme.UnguMuda
 import com.example.laundrykilat.ui.util.labelStatus
 
 // Dropdown sederhana: tombol berisi pilihan saat ini, klik untuk membuka daftar
@@ -81,5 +92,15 @@ fun FilterChipRow(
 // Label status kecil di kartu
 @Composable
 fun StatusChip(status: String) {
-    AssistChip(onClick = {}, label = { Text(labelStatus(status)) })
+    // Warna label mengikuti tahap status supaya mudah dibaca sekilas
+    val (latar, teks) = when (status) {
+        "menunggu_jemput", "dijadwalkan" -> KuningMuda to TeksGelap
+        "dijemput", "berjalan" -> AquaMuda to TeksGelap
+        "dicuci" -> BiruMuda to BiruTua
+        "siap_antar", "diantar" -> UnguMuda to Ungu
+        "selesai" -> HijauMuda to HijauSegar
+        "dibatalkan" -> MerahMuda to MerahLembut
+        else -> BiruMuda to BiruTua
+    }
+    LabelPil(labelStatus(status), latar, teks)
 }
