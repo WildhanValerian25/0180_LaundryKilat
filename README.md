@@ -2,7 +2,7 @@
 Aplikasi mobile layanan laundry express (3/6/12 jam) dengan penjadwalan antar-jemput kurir.
 
 **Nama:** Wildhan Valerian
-**NIM:** (20240140180)
+**NIM:** 20240140180
 **Repository API:** 0180_API_LaundryKilat
 **Teknologi:** Kotlin Jetpack Compose (MVVM), Navigation Compose, Retrofit + OkHttp, DataStore
 
